@@ -1,0 +1,8 @@
+Month,Index Close,Running ATH,Drawdown %,Crash Fires?,Note
+Jan2019,"6,045","7,314",-17.4%,No,Did not reach -30%
+Jul2019,"5,773","7,314",-21.1%,No,Did not reach -30%
+Aug2019,"5,713","7,314",-21.9%,No,"Worst of 2019, still not -30%"
+Mar2020,"4,493","7,314",-38.6%,YES,COVID — only real crash in 12 yrs
+Apr2020,"5,150","7,314",-29.6%,No,Recovering
+May2020,"5,054","7,314",-30.9%,No,Trigger already locked
+"Mar2020 is the only month in 12 years that closed below -30% from the all-time high. At that point the debt fund was Rs0 (it is funded only by downgrade-exit profits, and winners are held as free riders), so the crash deploy correctly fired but deployed Rs0 — it changed nothing. The trigger then re-arms only after the index recovers above -5% from ATH, which is why Apr/May 2020 (still below -30%) did not re-fire.",,,,,

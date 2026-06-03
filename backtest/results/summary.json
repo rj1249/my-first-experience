@@ -1,0 +1,26 @@
+{
+  "mode": "GROSS (no brokerage / STT / GST / stamp duty / tax)",
+  "window": "Jul-2013 to Jan-2022 (8.5 years)",
+  "start_capital": 1000000,
+  "verified": {
+    "realized_booked_pnl": 822030.0,
+    "debt_fund_cash": -580.0,
+    "open_positions": 27,
+    "active_cost_basis": 994860.0,
+    "free_rider_cost_basis": 827750.0,
+    "invested_book_value": 1822030.0,
+    "book_value_cagr": 0.0731
+  },
+  "workbook_claim": {
+    "total_value": 4476000,
+    "active": 1218000,
+    "free_riders": 3088000,
+    "debt_fund": 170000,
+    "cagr": 0.1929
+  },
+  "reconciliation_notes": [
+    "Realized P&L reconciles to the workbook within rounding (engine Rs822,030 vs workbook Rs820,770).",
+    "Debt fund: trade cash-flows leave ~Rs0, NOT the Rs1.70L claimed -- proceeds were fully redeployed.",
+    "59% of the claimed Rs44.76L is UNREALIZED open-position value that needs real split-adjusted Jan-2022 prices to verify."
+  ]
+}
