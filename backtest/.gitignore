@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+# fill this from your NSE files, then it gets used
+data/final_prices.csv
