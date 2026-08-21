@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>India Momentum Stock Screener</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --accent2: #58a6ff;
+      --danger: #f85149;
+      --warn: #d29922;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      font-size: 14px;
+    }
+    header.top {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    header.top h1 { margin: 0; font-size: 20px; }
+    header.top nav a { color: var(--accent2); text-decoration: none; margin-left: 12px; font-size: 13px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 24px 60px; }
+    .disclaimer {
+      background: #2d1b0e;
+      border: 1px solid var(--warn);
+      color: #f0c674;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    form.filters { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    select, input[type=number] {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .checkbox-field { flex-direction: row; align-items: center; gap: 6px; }
+    button.run {
+      background: var(--accent);
+      color: #04220c;
+      border: none;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13.5px;
+    }
+    button.run:hover { filter: brightness(1.08); }
+    .strategy-list { color: var(--muted); font-size: 12.5px; line-height: 1.7; margin: 0; padding-left: 18px; }
+    .stats-row { display: flex; gap: 22px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+    .stats-row b { color: var(--text); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+    th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+    th { color: var(--muted); font-weight: 500; text-transform: uppercase; font-size: 10.8px; }
+    tr:hover { background: #1c2128; }
+    .sym { font-weight: 600; }
+    .sym-name { color: var(--muted); font-size: 11px; display: block; }
+    .rr-good { color: var(--accent); font-weight: 700; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 10.5px; background: #1f6feb33; color: var(--accent2); }
+    .badge.small { background: #f8514933; color: #ffa198; }
+    .empty { color: var(--muted); padding: 20px 0; text-align: center; }
+    .error-box { background: #2d0f0f; border: 1px solid var(--danger); color: #ffa198; padding: 10px 14px; border-radius: 6px; margin-bottom: 18px; }
+    .demo-banner { background: #1a2440; border: 1px solid var(--accent2); color: #a8cdfd; padding: 8px 14px; border-radius: 6px; margin-bottom: 18px; font-size: 12.5px; }
+    .scan-meta { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+    .col-score { width: 46px; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <h1>🇮🇳 India Momentum Stock Screener</h1>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </header>
+
+  <div class="wrap">
+    <div class="disclaimer">
+      <strong>Not investment advice.</strong> This is a rules-based technical screener for educational use only. It ranks mid &amp; small-cap NSE
+      stocks by trend, momentum, volume and relative-strength criteria and estimates a stop-loss / target from recent price structure and ATR.
+      It does <strong>not</strong> know about fundamentals, news, F&amp;O bans, circuit filters, liquidity, or upcoming events. Always size positions
+      sensibly, use a hard stop-loss, and do your own due diligence before trading. Past momentum does not guarantee future returns.
+    </div>
+
+    <% if (error) { %>
+      <div class="error-box">Scan failed: <%= error %>. If you're running this without internet access, tick "Demo data" below to try the app with synthetic prices.</div>
+    <% } %>
+
+    <div class="panel">
+      <h2>Scan Settings</h2>
+      <form class="filters" action="/screener/scan" method="get">
+        <div class="field">
+          <label>Market Cap</label>
+          <select name="cap">
+            <option value="all" <%= filters.cap === 'all' ? 'selected' : '' %>>All (Mid + Small)</option>
+            <option value="mid" <%= filters.cap === 'mid' ? 'selected' : '' %>>Midcap</option>
+            <option value="small" <%= filters.cap === 'small' ? 'selected' : '' %>>Smallcap</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Sector</label>
+          <select name="sector">
+            <option value="all" <%= filters.sector === 'all' ? 'selected' : '' %>>All Sectors</option>
+            <% sectors.forEach(function(s) { %>
+              <option value="<%= s %>" <%= filters.sector === s ? 'selected' : '' %>><%= s %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="field">
+          <label>Min Risk:Reward</label>
+          <input type="number" name="minRR" min="1" max="10" step="0.5" value="<%= filters.minRR %>" />
+        </div>
+        <div class="field checkbox-field">
+          <input type="checkbox" id="demo" name="demo" value="1" <%= filters.demo === '1' ? 'checked' : '' %> />
+          <label for="demo" style="text-transform:none;font-size:12.5px;">Demo data (no internet needed, synthetic prices)</label>
+        </div>
+        <div class="field">
+          <button class="run" type="submit">Run Scan</button>
+        </div>
+      </form>
+      <p class="scan-meta">Live mode fetches NSE mid/small-cap names from Yahoo Finance and can take 15-30 seconds. Results are cached for 15 minutes per symbol.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Strategy Rules</h2>
+      <ul class="strategy-list">
+        <li><b>Trend:</b> price above EMA21, EMA21 above EMA50 (short/medium uptrend aligned)</li>
+        <li><b>Momentum:</b> RSI(14) between 55-78 (strong, not yet extreme/overbought)</li>
+        <li><b>Volume:</b> 5-day avg volume ≥ 1.5x the 20-day avg (fresh participation)</li>
+        <li><b>Strength:</b> within 10% of 52-week high, or a fresh 20-day closing high</li>
+        <li><b>Relative strength:</b> 1-month return beats the Nifty 50 over the same period</li>
+        <li><b>Risk:</b> stop-loss (recent swing low / 1.5x ATR) implies 2-8% risk from entry</li>
+        <li><b>Reward:</b> target from prior resistance or 3x risk, must clear your Min Risk:Reward</li>
+      </ul>
+    </div>
+
+    <% if (result) { %>
+      <% if (result.demo) { %>
+        <div class="demo-banner">⚠ Showing <strong>synthetic demo data</strong>, not real market prices &mdash; for trying out the UI/logic only.</div>
+      <% } %>
+
+      <div class="panel">
+        <h2>Scan Summary</h2>
+        <div class="stats-row">
+          <span>Scanned at: <b><%= result.scannedAt.toLocaleString('en-IN') %></b></span>
+          <span>Universe: <b><%= result.universeSize %></b></span>
+          <span>Data fetched: <b><%= result.evaluatedCount %></b></span>
+          <span>Fetch errors: <b><%= result.errorCount %></b></span>
+          <span>Nifty 50 1M return: <b><%= result.niftyRoc1m != null ? result.niftyRoc1m + '%' : 'n/a' %></b></span>
+          <span>Buy signals: <b><%= result.signals.length %></b></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Buy Signals (all rules passed, R:R ≥ <%= filters.minRR %>)</h2>
+        <% if (result.signals.length === 0) { %>
+          <div class="empty">No stocks met every rule right now. Try widening filters, lowering Min R:R, or check the watchlist below.</div>
+        <% } else { %>
+        <table>
+          <thead>
+            <tr>
+              <th>Symbol</th><th>Sector</th><th>Cap</th><th>LTP</th><th>Entry</th><th>Stop Loss</th><th>Target</th>
+              <th>Risk %</th><th>Reward %</th><th>R:R</th><th>RSI</th><th>Vol x20d</th><th>1M vs Nifty</th><th>Hold</th><th class="col-score">Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% result.signals.forEach(function(s) { %>
+              <tr>
+                <td><span class="sym"><%= s.symbol %></span><span class="sym-name"><%= s.name %></span></td>
+                <td><%= s.sector %></td>
+                <td><span class="badge <%= s.cap === 'small' ? 'small' : '' %>"><%= s.cap %></span></td>
+                <td><%= s.ltp.toFixed(2) %></td>
+                <td><%= s.entry.toFixed(2) %></td>
+                <td><%= s.stopLoss.toFixed(2) %></td>
+                <td><%= s.target.toFixed(2) %></td>
+                <td><%= s.riskPct.toFixed(1) %>%</td>
+                <td><%= s.rewardPct.toFixed(1) %>%</td>
+                <td class="rr-good">1 : <%= s.rr.toFixed(2) %></td>
+                <td><%= s.rsi.toFixed(1) %></td>
+                <td><%= s.volumeRatio.toFixed(2) %>x</td>
+                <td><%= s.roc1m != null ? (s.roc1m - (s.niftyRoc1m||0)).toFixed(1) + '%' : 'n/a' %></td>
+                <td><%= s.holdingPeriod %></td>
+                <td class="col-score"><%= s.score %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+        <% } %>
+      </div>
+
+      <div class="panel">
+        <h2>Watchlist (passed 4-5 of 6 rules &mdash; monitor for confirmation)</h2>
+        <% if (result.watchlist.length === 0) { %>
+          <div class="empty">Nothing close to qualifying right now.</div>
+        <% } else { %>
+        <table>
+          <thead>
+            <tr><th>Symbol</th><th>Sector</th><th>Cap</th><th>LTP</th><th>RSI</th><th>Vol x20d</th><th>Trend</th><th>Momentum</th><th>Volume</th><th>Strength</th><th>Rel. Str</th><th>Risk OK</th></tr>
+          </thead>
+          <tbody>
+            <% result.watchlist.forEach(function(s) { %>
+              <tr>
+                <td><span class="sym"><%= s.symbol %></span><span class="sym-name"><%= s.name %></span></td>
+                <td><%= s.sector %></td>
+                <td><span class="badge <%= s.cap === 'small' ? 'small' : '' %>"><%= s.cap %></span></td>
+                <td><%= s.ltp.toFixed(2) %></td>
+                <td><%= s.rsi.toFixed(1) %></td>
+                <td><%= s.volumeRatio.toFixed(2) %>x</td>
+                <td><%= s.checks.trendOk ? '✅' : '—' %></td>
+                <td><%= s.checks.momentumOk ? '✅' : '—' %></td>
+                <td><%= s.checks.volumeOk ? '✅' : '—' %></td>
+                <td><%= s.checks.strengthOk ? '✅' : '—' %></td>
+                <td><%= s.checks.relStrengthOk ? '✅' : '—' %></td>
+                <td><%= s.checks.riskOk ? '✅' : '—' %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+</body>
+</html>
