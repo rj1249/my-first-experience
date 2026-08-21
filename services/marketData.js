@@ -98,6 +98,6 @@ function mulberry32(a) {
   };
 }
 
-const NIFTY50_SYMBOL = '%5ENSEI'; // ^NSEI
+const NIFTY50_SYMBOL = '^NSEI'; // chartUrl() encodeURIComponent()s this for us
 
 module.exports = { fetchChart, NIFTY50_SYMBOL };

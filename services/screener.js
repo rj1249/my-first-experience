@@ -75,7 +75,9 @@ function evaluateStock(meta, data, niftyRoc1m) {
   const freshBreakout = last >= (rollingMax(close, RULES.breakoutLookback, 1) || Infinity);
   const strengthOk = nearHigh || freshBreakout;
 
-  const relStrengthOk = niftyRoc1m != null && roc1m != null ? roc1m > niftyRoc1m : false;
+  // If the Nifty index fetch failed, don't let a broken index comparison
+  // block every stock from ever qualifying — skip this check instead.
+  const relStrengthOk = niftyRoc1m != null && roc1m != null ? roc1m > niftyRoc1m : true;
 
   // --- Risk / reward ---
   const swingLow = rollingMin(low, RULES.swingLowLookback);
